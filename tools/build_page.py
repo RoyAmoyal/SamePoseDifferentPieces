@@ -217,7 +217,7 @@ PAGE = r"""<!DOCTYPE html>
   <p>The same 959 cross-instance pairs are re-rendered with an increasing angle between the two cameras, up to
   opposite views that share almost no visible surface. Median error and accuracy stay nearly constant.</p>
   <figure><img loading="lazy" src="static/images/viewpoint_sweep.png" alt="Error vs. viewpoint separation" class="narrow"></figure>
-  <figure class="two"><img loading="lazy" src="static/images/viewpoint_examples_car.png" alt="Viewpoint sweep examples, car">
+  <figure class="stack"><img loading="lazy" src="static/images/viewpoint_examples_car.png" alt="Viewpoint sweep examples, car">
   <img loading="lazy" src="static/images/viewpoint_examples_airplane.png" alt="Viewpoint sweep examples, airplane"></figure>
 </section>
 
