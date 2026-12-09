@@ -17,9 +17,9 @@ ARXIV_URL = ""     # e.g. "https://arxiv.org/abs/2612.xxxxx"
 CODE_URL = ""      # e.g. "https://github.com/RoyAmoyal/<repo>"
 DEMO_URL = ""      # interactive demo, when available
 AUTHORS = [        # (name, url, affiliation numbers, note marker)
-    ("Roy Amoyal", "https://github.com/RoyAmoyal", "1,2", "*"),
+    ("Roy Amoyal", "https://royamoyal.github.io/", "1,2", "*"),
     ("Ianir Ideses", "", "1", ""),
-    ("Sagie Benaim", "", "1,3", ""),
+    ("Sagie Benaim", "https://sagiebenaim.github.io/", "1,3", ""),
     ("Tal Darom", "", "1", ""),
 ]
 AFFILIATIONS = ["Amazon Prime Video", "Ben-Gurion University of the Negev",
