@@ -146,7 +146,7 @@ PAGE = r"""<!DOCTYPE html>
     <img src="static/images/logo_prime_video.png" alt="Amazon Prime Video" class="logo-pv">
   </div>
   <div class="lb-right">
-    <span class="uni"><img src="static/images/logo_bgu.png" alt=""><span>Ben-Gurion University<br>of the Negev</span></span>
+    <img src="static/images/logo_bgu.png" alt="Ben-Gurion University of the Negev" class="logo-bgu">
     <span class="uni"><img src="static/images/logo_huji.png" alt=""><span>The Hebrew University<br>of Jerusalem</span></span>
   </div>
 </nav>

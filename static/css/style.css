@@ -111,3 +111,10 @@ figure.qual { margin-top: 6px; }
   .logobar .logo-as { height: 18px; } .logobar .logo-pv { height: 26px; }
   .uni { font-size: 11px; } .uni img { height: 28px; }
 }
+.logobar .logo-bgu { height: 36px; }
+@media (max-width: 760px) { .logobar .logo-bgu { height: 28px; } }
+.logobar .logo-bgu { height: 44px; }
+.uni { font-weight: 500; color: #58595b; font-size: 13.5px; }
+.uni img { height: 42px; }
+@media (max-width: 760px) { .logobar .logo-bgu { height: 33px; } .uni { font-size: 11px; } .uni img { height: 31px; } }
+.uni { font-size: 12.5px; }
