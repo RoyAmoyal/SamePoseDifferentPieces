@@ -95,3 +95,10 @@ figure.qual { margin-top: 6px; }
 .qual-head { display: grid; grid-template-columns: 11.5% repeat(7, 1fr); font-size: 13px; font-weight: 600; color: #333; text-align: center; margin-bottom: 4px; }
 .qual-head b { color: var(--accent); }
 .heat-grid { max-width: 700px; }
+
+/* affiliation logos */
+.logos { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 18px 44px; margin-top: 20px; }
+.logos img { display: block; width: auto; }
+.logos .logo-pv { height: 38px; }
+.logos .logo-as { height: 26px; }
+@media (max-width: 760px) { .logos .logo-pv { height: 30px; } .logos .logo-as { height: 20px; } }

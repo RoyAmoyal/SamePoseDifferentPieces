@@ -109,7 +109,9 @@ def authors_html():
         a.append('<span class="author">%s<sup>%s%s</sup></span>' % (n, note, aff))
     affs = "".join('<span class="aff"><sup>%d</sup>%s</span>' % (i + 1, x) for i, x in enumerate(AFFILIATIONS))
     return ('<div class="authors">%s</div><div class="affs">%s</div>'
-            '<div class="note"><sup>*</sup>Work was done during an internship at Amazon.</div>') % ("".join(a), affs)
+            '<div class="note"><sup>*</sup>Work was done during an internship at Amazon.</div>'
+            '<div class="logos"><img src="static/images/logo_prime_video.png" alt="Amazon Prime Video" class="logo-pv">'
+            '<img src="static/images/logo_amazon_science.svg" alt="Amazon Science" class="logo-as"></div>') % ("".join(a), affs)
 
 
 def crosscat_grid():
