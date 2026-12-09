@@ -18,9 +18,9 @@ CODE_URL = ""      # e.g. "https://github.com/RoyAmoyal/<repo>"
 DEMO_URL = ""      # interactive demo, when available
 AUTHORS = [        # (name, url, affiliation numbers, note marker)
     ("Roy Amoyal", "https://royamoyal.github.io/", "1,2", "*"),
-    ("Ianir Ideses", "", "1", ""),
+    ("Ianir Ideses", "https://scholar.google.com/citations?user=uOzy7KgAAAAJ&hl=en", "1", ""),
     ("Sagie Benaim", "https://sagiebenaim.github.io/", "1,3", ""),
-    ("Tal Darom", "", "1", ""),
+    ("Tal Darom", "https://scholar.google.com/citations?user=O2Qr098AAAAJ&hl=en", "1", ""),
 ]
 AFFILIATIONS = ["Amazon Prime Video", "Ben-Gurion University of the Negev",
                 "The Hebrew University of Jerusalem"]
