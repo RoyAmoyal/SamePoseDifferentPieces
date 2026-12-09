@@ -1,0 +1,291 @@
+"""Build index.html for the project page.
+
+Tables are read from the arXiv LaTeX source (paper_arxiv/sec/4_experiments.tex) so that every
+number on the page matches the paper. Re-run after editing the paper or this template:
+    python3 tools/build_page.py
+"""
+import html
+import os
+import re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+PAPER = os.path.join(os.path.dirname(ROOT), "paper_arxiv")
+
+# ---------------------------------------------------------------- links (fill in when available)
+ARXIV_URL = ""     # e.g. "https://arxiv.org/abs/2612.xxxxx"
+CODE_URL = ""      # e.g. "https://github.com/RoyAmoyal/<repo>"
+AUTHORS = [        # (name, url, affiliation numbers, note marker)
+    ("Roy Amoyal", "https://github.com/RoyAmoyal", "1,2", "*"),
+    ("Ianir Ideses", "", "1", ""),
+    ("Sagie Benaim", "", "1,3", ""),
+    ("Tal Darom", "", "1", ""),
+]
+AFFILIATIONS = ["Amazon Prime Video", "Ben-Gurion University of the Negev",
+                "The Hebrew University of Jerusalem"]
+TITLE_MAIN = "Same Pose, Different Pieces"
+TITLE_SUB = ("Aligning and Canonicalizing Partial Point Clouds Across Object Categories "
+             "via Semantically Guided SO(3)-Equivariant Pooling")
+BIBTEX = """@article{amoyal2026samepose,
+  title   = {Same Pose, Different Pieces: Aligning and Canonicalizing Partial Point Clouds
+             Across Object Categories via Semantically Guided SO(3)-Equivariant Pooling},
+  author  = {Amoyal, Roy and Ideses, Ianir and Benaim, Sagie and Darom, Tal},
+  journal = {arXiv preprint},
+  year    = {2026}
+}"""
+
+
+def table_rows(label):
+    """Rows of the tabular after \\label{label}: list of (name, [cells], bold_flags)."""
+    src = open(os.path.join(PAPER, "sec", "4_experiments.tex")).read()
+    i = src.index("\\label{%s}" % label)
+    body = src[i:src.index("\\end{tabular}", i)]
+    rows = []
+    for line in body.split("\n"):
+        line = line.strip()
+        if "&" not in line or line.startswith(("Method", "&", "Configuration")):
+            if line.startswith("\\multicolumn") and "emph" in line:
+                g = re.search(r"\\emph\{([^}]*)\}", line).group(1)
+                rows.append(("__group__", g, None))
+            continue
+        cells = [c.strip() for c in line.rstrip("\\").rstrip().rstrip("\\").split("&")]
+        name = cells[0]
+        name = re.sub(r"~?\\cite\{[^}]*\}", "", name)
+        name = name.replace("$^\\dagger$", "<sup>&dagger;</sup>").replace("$^{\\diamond}$", "<sup>&loz;</sup>")
+        vals, bold = [], []
+        for c in cells[1:]:
+            b = c.startswith("\\textbf{")
+            vals.append(re.sub(r"\\textbf\{([^}]*)\}", r"\1", c))
+            bold.append(b)
+        rows.append((name, vals, bold))
+    return rows
+
+
+def html_table(label, col_groups, caption):
+    rows = table_rows(label)
+    ncol = sum(len(g[1]) for g in col_groups)
+    h = ['<div class="table-wrap"><table class="results">']
+    h.append("<thead><tr><th></th>" + "".join(
+        '<th colspan="%d" class="grp">%s</th>' % (len(cols), name) for name, cols in col_groups) + "</tr>")
+    h.append("<tr><th>Method</th>" + "".join(
+        "<th>%s</th>" % c for _, cols in col_groups for c in cols) + "</tr></thead><tbody>")
+    for name, vals, bold in rows:
+        if name == "__group__":
+            h.append('<tr class="group"><td colspan="%d">%s</td></tr>' % (ncol + 1, html.escape(vals)))
+            continue
+        ours = name.lower().startswith("ours")
+        tds = "".join('<td%s>%s</td>' % (' class="best"' if b else "", v) for v, b in zip(vals, bold))
+        h.append('<tr%s><td class="name">%s</td>%s</tr>' % (' class="ours"' if ours else "", name, tds))
+    h.append("</tbody></table></div>")
+    h.append('<p class="caption">%s</p>' % caption)
+    return "\n".join(h)
+
+
+MAIN_COLS = [("Complete objects", ["Med.&darr;", "@5&uarr;", "@15&uarr;"]),
+             ("Partial observations", ["Med.&darr;", "@5&uarr;", "@15&uarr;"])]
+CAPTION_MAIN = ("Macro median rotation error (&deg;) and accuracy within 5&deg; / 15&deg; (%), "
+                "over 11 ShapeNet categories. (a) pairwise registration, relative rotation error; "
+                "(b) canonicalization, absolute pose error. <sup>&dagger;</sup>One model per category, "
+                "calibrated on held-out data. <sup>&loz;</sup>Requires the ground-truth category label.")
+
+
+def button(label, url, icon):
+    if url:
+        return '<a class="btn" href="%s" target="_blank" rel="noopener">%s<span>%s</span></a>' % (url, icon, label)
+    return '<span class="btn disabled" title="Coming soon">%s<span>%s (soon)</span></span>' % (icon, label)
+
+
+ICON_PAPER = '<svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z M14 2v6h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+ICON_CODE = '<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+ICON_BIB = '<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+
+
+def authors_html():
+    a = []
+    for name, url, aff, note in AUTHORS:
+        n = '<a href="%s" target="_blank" rel="noopener">%s</a>' % (url, name) if url else name
+        a.append('<span class="author">%s<sup>%s%s</sup></span>' % (n, note, aff))
+    affs = "".join('<span class="aff"><sup>%d</sup>%s</span>' % (i + 1, x) for i, x in enumerate(AFFILIATIONS))
+    return ('<div class="authors">%s</div><div class="affs">%s</div>'
+            '<div class="note"><sup>*</sup>Work was done during an internship at Amazon.</div>') % ("".join(a), affs)
+
+
+def crosscat_grid():
+    cells = [("Canonical, zero-shot", "canonical_zs"), ("Pairwise, same-category training", "pairwise_zs"),
+             ("Pairwise, mixed-category training", "pairwise_trained")]
+    out = ['<div class="heat-grid"><div></div><div class="hhead">Complete objects</div><div class="hhead">Partial observations</div>']
+    for title, key in cells:
+        out.append('<div class="hrow">%s</div>' % title)
+        for reg in ("full", "partial"):
+            out.append('<img loading="lazy" src="static/images/crosscat_%s_%s.png" alt="%s, %s">' % (key, reg, title, reg))
+    out.append("</div>")
+    out.append('<img class="colorbar" loading="lazy" src="static/images/crosscat_colorbar.png" alt="colour scale">')
+    return "\n".join(out)
+
+
+PAGE = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE_MAIN__: __TITLE_SUB__</title>
+<meta name="description" content="Geometry-only, correspondence-free rotation alignment and canonicalization of partial point clouds across object instances and categories.">
+<meta property="og:title" content="__TITLE_MAIN__">
+<meta property="og:description" content="__TITLE_SUB__">
+<meta property="og:image" content="static/images/teaser.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+<header class="hero">
+  <h1><span class="t1">__TITLE_MAIN__</span><span class="t2">__TITLE_SUB__</span></h1>
+  __AUTHORS__
+  <div class="buttons">
+    __BTN_PAPER__
+    __BTN_CODE__
+    <a class="btn" href="#bibtex">__ICON_BIB__<span>BibTeX</span></a>
+  </div>
+</header>
+
+<main>
+<section class="teaser">
+  <div class="teaser-labels"><span>Unaligned complete shapes</span><span>Aligned complete shapes</span><span>Unaligned partial shapes</span><span>Aligned partial shapes</span></div>
+  <img src="static/images/teaser.png" alt="Teaser: unaligned and aligned complete and partial shapes of different instances and categories">
+  <p class="caption">Cross-instance and cross-category alignment of complete and partial shapes, under low and zero overlap.
+  Aligned objects are coloured by the semantic features our method predicts from geometry alone; for partial shapes, the
+  aligned complete object is shown with only the observed part coloured.</p>
+</section>
+
+<section>
+  <h2>Abstract</h2>
+  <p class="abstract">__ABSTRACT__</p>
+  <div class="stats">
+    <div><b>123.5&deg; &rarr; 8.2&deg;</b><span>partial-to-partial pairwise error vs. EquivReg (ShapeNet)</span></div>
+    <div><b>3.4&deg;</b><span>canonicalization of partial observations, one model for all categories</span></div>
+    <div><b>55</b><span>cross-category combinations aligned directly (2.4&deg; complete, 9.9&deg; partial)</span></div>
+    <div><b>0</b><span>correspondences, overlap, or category labels required</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Method</h2>
+  <p>Aligning two <em>different</em> objects needs two things: knowing <em>what</em> is observed, and knowing <em>how</em>
+  it is oriented. A frozen 3D semantic predictor (Point Transformer V3), distilled from multi-view DINOv2 features and
+  trained under arbitrary rotations and partial views, infers approximately rotation-invariant descriptors from
+  coordinates alone, with no images at test time.</p>
+  <figure><img loading="lazy" src="static/images/semantic_predictor.png" alt="3D semantic predictor" class="narrow"></figure>
+  <p>An SO(3)-equivariant Vector-Neuron encoder extracts orientation-aware features. <b>Semantically guided equivariant
+  pooling</b> weights each point by its semantics, per channel, producing a global representation that remains
+  equivariant. A closed-form Kabsch&ndash;Umeyama solver then recovers the rotation, either
+  <b>between two observations</b> (pairwise) or <b>against a learnable canonical feature reference F*</b> shared across
+  all objects and categories (canonical), with no correspondences, iterations or pose-regression head.</p>
+  <figure><img loading="lazy" src="static/images/method.png" alt="SGE encoder, pairwise and canonical variants">
+  <figcaption>SGE encoder (left), pairwise (middle) and canonical (right) variants.</figcaption></figure>
+</section>
+
+<section>
+  <h2>Cross-instance alignment on ShapeNet</h2>
+  <p>Registration methods built on correspondences fail when the two inputs are different instances, and the
+  equivariant baseline collapses on partial views. Semantic guidance is what makes partial-to-partial alignment work.</p>
+  __TABLE_MAIN__
+</section>
+
+<section>
+  <h2>Qualitative results</h2>
+  <h3>Pairwise registration of partial observations</h3>
+  <figure class="qual"><div class="qual-head"><span></span><span>Source</span><span>Target</span><span>Ground truth</span><span><b>Ours</b></span><span>EquivReg</span><span>BUFFER-X</span><span>RAP</span></div><img loading="lazy" src="static/images/qual_pairwise.png" alt="Qualitative pairwise registration, ours vs. competitors"><figcaption>One test pair per category. Numbers are relative rotation errors (green: &lt;15&deg;, red: &ge;15&deg;).</figcaption></figure>
+  <h3>Canonicalization of partial observations</h3>
+  <figure class="qual"><div class="qual-head"><span></span><span>Input</span><span>Ground truth</span><span><b>Ours</b></span><span>SE3-Pose</span><span>HS-Pose</span><span>CHOIR</span><span>SE(3)-eSCOPE</span></div><img loading="lazy" src="static/images/qual_canonical.png" alt="Qualitative canonicalization, ours vs. competitors"><figcaption>One test observation per category. Numbers are absolute pose errors (green: &lt;15&deg;, red: &ge;15&deg;).</figcaption></figure>
+</section>
+
+<section>
+  <h2>Robustness to viewpoint separation</h2>
+  <p>The same 959 cross-instance pairs are re-rendered with an increasing angle between the two cameras, up to
+  opposite views that share almost no visible surface. Median error and accuracy stay nearly constant.</p>
+  <figure><img loading="lazy" src="static/images/viewpoint_sweep.png" alt="Error vs. viewpoint separation" class="narrow"></figure>
+  <figure class="two"><img loading="lazy" src="static/images/viewpoint_examples_car.png" alt="Viewpoint sweep examples, car">
+  <img loading="lazy" src="static/images/viewpoint_examples_airplane.png" alt="Viewpoint sweep examples, airplane"></figure>
+</section>
+
+<section>
+  <h2>Cross-category alignment</h2>
+  <p>Over 5,500 pairs from all 55 combinations of the 11 categories: the canonical model transfers across categories
+  by design, and a single pairwise model trained on mixed-category pairs aligns different categories directly,
+  at little cost on same-category pairs.</p>
+  __TABLE_CROSSCAT__
+  <h3>Median error for every pair of categories</h3>
+  __CROSSCAT_GRID__
+</section>
+
+<section>
+  <h2>Zero-shot transfer to real scans</h2>
+  <p>Models trained only on ShapeNet are evaluated, without fine-tuning, on OmniObject3D real scans
+  (850 cross-instance pairs, seven categories).</p>
+  __TABLE_OMNI__
+</section>
+
+<section id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="bib"><button id="copy" type="button">Copy</button><pre><code id="bibcode">__BIBTEX__</code></pre></div>
+</section>
+</main>
+
+<footer>
+  <p>Website source available on GitHub. Page layout inspired by the
+  <a href="https://bgu-cs-vil.github.io/SemGeo-Gen/">SemGeo-Gen</a> and
+  <a href="https://bgu-cs-vil.github.io/GSA-project/">GSA</a> project pages.</p>
+</footer>
+<script>
+document.getElementById('copy').addEventListener('click', function () {
+  navigator.clipboard.writeText(document.getElementById('bibcode').innerText).then(() => {
+    this.textContent = 'Copied'; setTimeout(() => this.textContent = 'Copy', 1500);
+  });
+});
+</script>
+</body>
+</html>
+"""
+
+
+def abstract_html():
+    s = open(os.path.join(PAPER, "sec", "0_abstract.tex")).read()
+    s = s[s.index("\\begin{abstract}") + 16:s.index("\\end{abstract}")]
+    s = re.sub(r"(?<!\\)%.*", "", s)
+    s = re.sub(r"\\textbf\{\\textit\{([^}]*)\}\}", r"<b><i>\1</i></b>", s)
+    s = s.replace("$\\mathrm{SO}(3)$", "SO(3)").replace("^\\circ", "&deg;").replace("\\%", "%")
+    s = s.replace("Acc@15$&deg;$", "Acc@15&deg;")
+    s = re.sub(r"\$([^$]*)\$", r"\1", s)
+    return " ".join(s.split())
+
+
+def main():
+    page = PAGE
+    rep = {
+        "__TITLE_MAIN__": TITLE_MAIN, "__TITLE_SUB__": TITLE_SUB,
+        "__AUTHORS__": authors_html(),
+        "__BTN_PAPER__": button("Paper", ARXIV_URL, ICON_PAPER),
+        "__BTN_CODE__": button("Code", CODE_URL, ICON_CODE),
+        "__ICON_BIB__": ICON_BIB,
+        "__ABSTRACT__": abstract_html(),
+        "__TABLE_MAIN__": html_table("tab:main_results", MAIN_COLS, CAPTION_MAIN),
+        "__TABLE_OMNI__": html_table("tab:omni_main", [("Complete scans", MAIN_COLS[0][1]),
+                                                       ("Partial scans", MAIN_COLS[1][1])],
+                                     "Same metrics as above. All canonicalization methods, including ours, are "
+                                     "calibrated with one rotation per category estimated on held-out objects."),
+        "__TABLE_CROSSCAT__": html_table("tab:crosscat", MAIN_COLS,
+                                         "Relative rotation error, macro over the 55 category pairs (cross-category) "
+                                         "or the 11 categories (same-category). Canonical relative rotations are "
+                                         "composed from per-object poses."),
+        "__CROSSCAT_GRID__": crosscat_grid(),
+        "__BIBTEX__": html.escape(BIBTEX),
+    }
+    for k, v in rep.items():
+        page = page.replace(k, v)
+    assert "__" not in re.sub(r"<[^>]*>", "", page).replace("__init__", ""), "unfilled placeholder"
+    open(os.path.join(ROOT, "index.html"), "w").write(page)
+    print("wrote", os.path.join(ROOT, "index.html"))
+
+
+if __name__ == "__main__":
+    main()

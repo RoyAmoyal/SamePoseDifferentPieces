@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Pose, Different Pieces: Aligning and Canonicalizing Partial Point Clouds Across Object Categories via Semantically Guided SO(3)-Equivariant Pooling</title>
+<meta name="description" content="Geometry-only, correspondence-free rotation alignment and canonicalization of partial point clouds across object instances and categories.">
+<meta property="og:title" content="Same Pose, Different Pieces">
+<meta property="og:description" content="Aligning and Canonicalizing Partial Point Clouds Across Object Categories via Semantically Guided SO(3)-Equivariant Pooling">
+<meta property="og:image" content="static/images/teaser.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+<header class="hero">
+  <h1><span class="t1">Same Pose, Different Pieces</span><span class="t2">Aligning and Canonicalizing Partial Point Clouds Across Object Categories via Semantically Guided SO(3)-Equivariant Pooling</span></h1>
+  <div class="authors"><span class="author"><a href="https://github.com/RoyAmoyal" target="_blank" rel="noopener">Roy Amoyal</a><sup>*1,2</sup></span><span class="author">Ianir Ideses<sup>1</sup></span><span class="author">Sagie Benaim<sup>1,3</sup></span><span class="author">Tal Darom<sup>1</sup></span></div><div class="affs"><span class="aff"><sup>1</sup>Amazon Prime Video</span><span class="aff"><sup>2</sup>Ben-Gurion University of the Negev</span><span class="aff"><sup>3</sup>The Hebrew University of Jerusalem</span></div><div class="note"><sup>*</sup>Work was done during an internship at Amazon.</div>
+  <div class="buttons">
+    <span class="btn disabled" title="Coming soon"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z M14 2v6h6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Paper (soon)</span></span>
+    <span class="btn disabled" title="Coming soon"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Code (soon)</span></span>
+    <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>BibTeX</span></a>
+  </div>
+</header>
+
+<main>
+<section class="teaser">
+  <div class="teaser-labels"><span>Unaligned complete shapes</span><span>Aligned complete shapes</span><span>Unaligned partial shapes</span><span>Aligned partial shapes</span></div>
+  <img src="static/images/teaser.png" alt="Teaser: unaligned and aligned complete and partial shapes of different instances and categories">
+  <p class="caption">Cross-instance and cross-category alignment of complete and partial shapes, under low and zero overlap.
+  Aligned objects are coloured by the semantic features our method predicts from geometry alone; for partial shapes, the
+  aligned complete object is shown with only the observed part coloured.</p>
+</section>
+
+<section>
+  <h2>Abstract</h2>
+  <p class="abstract">3D registration is a long-standing problem in computer vision, yet most existing methods assume observations of the same underlying geometry. Aligning different instances, both within and across object categories, is particularly challenging: geometry varies, and partial observations may share little or no visible structure. We tackle cross-instance and cross-category point-cloud alignment over the full SO(3) rotation space, using only geometry coordinates and without requiring overlapping regions or explicit point correspondences. Our key insight is that successful alignment requires understanding both <b><i>what</i></b> structures are observed and <b><i>how</i></b> they are oriented. We learn to infer semantic features directly from geometry, even for partial observations containing spatially disconnected regions, and combine them with SO(3)-equivariant geometric features through novel semantically guided pooling. The resulting representations enable correspondence-free, feed-forward pairwise alignment via closed-form Procrustes. For single-object canonicalization, we introduce a learnable canonical feature reference, jointly optimized with the equivariant representation, enabling independent alignment to a shared canonical frame through the same mechanism. On ShapeNetCore, our pairwise approach reduces partial-to-partial macro median rotation error from 123.5&deg; to 8.2&deg; and improves Acc@15&deg; from 0.7% to 70.4%. Our canonicalization approach achieves 3.4&deg; median error and 82.9% Acc@15&deg;. A single pairwise model trained on mixed-category pairs enables direct alignment across 55 cross-category combinations, achieving 2.4&deg; median error and 90.3% Acc@15&deg; on complete objects, and 9.9&deg; and 66.8% on partial observations, without independent canonicalization. We further demonstrate robustness to near-opposite viewpoints and zero-shot transfer to real scans.</p>
+  <div class="stats">
+    <div><b>123.5&deg; &rarr; 8.2&deg;</b><span>partial-to-partial pairwise error vs. EquivReg (ShapeNet)</span></div>
+    <div><b>3.4&deg;</b><span>canonicalization of partial observations, one model for all categories</span></div>
+    <div><b>55</b><span>cross-category combinations aligned directly (2.4&deg; complete, 9.9&deg; partial)</span></div>
+    <div><b>0</b><span>correspondences, overlap, or category labels required</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Method</h2>
+  <p>Aligning two <em>different</em> objects needs two things: knowing <em>what</em> is observed, and knowing <em>how</em>
+  it is oriented. A frozen 3D semantic predictor (Point Transformer V3), distilled from multi-view DINOv2 features and
+  trained under arbitrary rotations and partial views, infers approximately rotation-invariant descriptors from
+  coordinates alone, with no images at test time.</p>
+  <figure><img loading="lazy" src="static/images/semantic_predictor.png" alt="3D semantic predictor" class="narrow"></figure>
+  <p>An SO(3)-equivariant Vector-Neuron encoder extracts orientation-aware features. <b>Semantically guided equivariant
+  pooling</b> weights each point by its semantics, per channel, producing a global representation that remains
+  equivariant. A closed-form Kabsch&ndash;Umeyama solver then recovers the rotation, either
+  <b>between two observations</b> (pairwise) or <b>against a learnable canonical feature reference F*</b> shared across
+  all objects and categories (canonical), with no correspondences, iterations or pose-regression head.</p>
+  <figure><img loading="lazy" src="static/images/method.png" alt="SGE encoder, pairwise and canonical variants">
+  <figcaption>SGE encoder (left), pairwise (middle) and canonical (right) variants.</figcaption></figure>
+</section>
+
+<section>
+  <h2>Cross-instance alignment on ShapeNet</h2>
+  <p>Registration methods built on correspondences fail when the two inputs are different instances, and the
+  equivariant baseline collapses on partial views. Semantic guidance is what makes partial-to-partial alignment work.</p>
+  <div class="table-wrap"><table class="results">
+<thead><tr><th></th><th colspan="3" class="grp">Complete objects</th><th colspan="3" class="grp">Partial observations</th></tr>
+<tr><th>Method</th><th>Med.&darr;</th><th>@5&uarr;</th><th>@15&uarr;</th><th>Med.&darr;</th><th>@5&uarr;</th><th>@15&uarr;</th></tr></thead><tbody>
+<tr class="group"><td colspan="7">(a) Pairwise registration: relative rotation error</td></tr>
+<tr><td class="name">FGR</td><td>141.2</td><td>1.3</td><td>6.4</td><td>135.7</td><td>0.4</td><td>2.3</td></tr>
+<tr><td class="name">REGTR</td><td>149.6</td><td>1.4</td><td>5.0</td><td>147.5</td><td>1.1</td><td>4.4</td></tr>
+<tr><td class="name">RAP</td><td>125.9</td><td>4.5</td><td>12.5</td><td>143.1</td><td>0.5</td><td>3.9</td></tr>
+<tr><td class="name">BUFFER-X</td><td>127.5</td><td>2.5</td><td>8.8</td><td>135.1</td><td>2.0</td><td>5.0</td></tr>
+<tr><td class="name">EquivReg</td><td>5.7</td><td>49.4</td><td>80.3</td><td>123.5</td><td>0.0</td><td>0.7</td></tr>
+<tr class="ours"><td class="name">Ours, pairwise</td><td class="best">2.2</td><td class="best">80.0</td><td class="best">91.6</td><td class="best">8.2</td><td class="best">44.3</td><td class="best">70.4</td></tr>
+<tr class="group"><td colspan="7">(b) Canonicalization: absolute pose error</td></tr>
+<tr><td class="name">CHOIR<sup>&dagger;</sup></td><td>8.2</td><td>36.9</td><td>76.6</td><td>45.0</td><td>8.1</td><td>33.9</td></tr>
+<tr><td class="name">SE(3)-eSCOPE<sup>&dagger;</sup></td><td>7.5</td><td>57.7</td><td>76.1</td><td>60.4</td><td>36.0</td><td>50.1</td></tr>
+<tr><td class="name">HS-Pose<sup>&loz;</sup></td><td>9.2</td><td>19.0</td><td>75.1</td><td>57.7</td><td>0.8</td><td>11.9</td></tr>
+<tr><td class="name">SE3-Pose<sup>&loz;</sup></td><td>7.1</td><td>35.0</td><td>78.5</td><td>25.4</td><td>8.7</td><td>40.1</td></tr>
+<tr class="ours"><td class="name">Ours, canonical</td><td class="best">1.2</td><td class="best">89.8</td><td class="best">95.1</td><td class="best">3.4</td><td class="best">66.3</td><td class="best">82.9</td></tr>
+</tbody></table></div>
+<p class="caption">Macro median rotation error (&deg;) and accuracy within 5&deg; / 15&deg; (%), over 11 ShapeNet categories. (a) pairwise registration, relative rotation error; (b) canonicalization, absolute pose error. <sup>&dagger;</sup>One model per category, calibrated on held-out data. <sup>&loz;</sup>Requires the ground-truth category label.</p>
+</section>
+
+<section>
+  <h2>Qualitative results</h2>
+  <h3>Pairwise registration of partial observations</h3>
+  <figure class="qual"><div class="qual-head"><span></span><span>Source</span><span>Target</span><span>Ground truth</span><span><b>Ours</b></span><span>EquivReg</span><span>BUFFER-X</span><span>RAP</span></div><img loading="lazy" src="static/images/qual_pairwise.png" alt="Qualitative pairwise registration, ours vs. competitors"><figcaption>One test pair per category. Numbers are relative rotation errors (green: &lt;15&deg;, red: &ge;15&deg;).</figcaption></figure>
+  <h3>Canonicalization of partial observations</h3>
+  <figure class="qual"><div class="qual-head"><span></span><span>Input</span><span>Ground truth</span><span><b>Ours</b></span><span>SE3-Pose</span><span>HS-Pose</span><span>CHOIR</span><span>SE(3)-eSCOPE</span></div><img loading="lazy" src="static/images/qual_canonical.png" alt="Qualitative canonicalization, ours vs. competitors"><figcaption>One test observation per category. Numbers are absolute pose errors (green: &lt;15&deg;, red: &ge;15&deg;).</figcaption></figure>
+</section>
+
+<section>
+  <h2>Robustness to viewpoint separation</h2>
+  <p>The same 959 cross-instance pairs are re-rendered with an increasing angle between the two cameras, up to
+  opposite views that share almost no visible surface. Median error and accuracy stay nearly constant.</p>
+  <figure><img loading="lazy" src="static/images/viewpoint_sweep.png" alt="Error vs. viewpoint separation" class="narrow"></figure>
+  <figure class="two"><img loading="lazy" src="static/images/viewpoint_examples_car.png" alt="Viewpoint sweep examples, car">
+  <img loading="lazy" src="static/images/viewpoint_examples_airplane.png" alt="Viewpoint sweep examples, airplane"></figure>
+</section>
+
+<section>
+  <h2>Cross-category alignment</h2>
+  <p>Over 5,500 pairs from all 55 combinations of the 11 categories: the canonical model transfers across categories
+  by design, and a single pairwise model trained on mixed-category pairs aligns different categories directly,
+  at little cost on same-category pairs.</p>
+  <div class="table-wrap"><table class="results">
+<thead><tr><th></th><th colspan="3" class="grp">Complete objects</th><th colspan="3" class="grp">Partial observations</th></tr>
+<tr><th>Method</th><th>Med.&darr;</th><th>@5&uarr;</th><th>@15&uarr;</th><th>Med.&darr;</th><th>@5&uarr;</th><th>@15&uarr;</th></tr></thead><tbody>
+<tr class="group"><td colspan="7">Cross-category pairs</td></tr>
+<tr><td class="name">Pairwise, same-cat. training</td><td>73.1</td><td>17.8</td><td>38.3</td><td>70.8</td><td>7.9</td><td>21.7</td></tr>
+<tr><td class="name">Pairwise, mixed-cat. training</td><td>2.4</td><td>78.3</td><td class="best">90.3</td><td>9.9</td><td>31.0</td><td>66.8</td></tr>
+<tr><td class="name">Canonical (composed)</td><td class="best">2.2</td><td class="best">79.2</td><td>89.6</td><td class="best">7.7</td><td class="best">41.1</td><td class="best">68.5</td></tr>
+<tr class="group"><td colspan="7">Same-category pairs</td></tr>
+<tr><td class="name">Pairwise, same-cat. training</td><td>2.2</td><td>80.0</td><td class="best">91.6</td><td>8.2</td><td>44.3</td><td class="best">70.4</td></tr>
+<tr><td class="name">Pairwise, mixed-cat. training</td><td>2.3</td><td class="best">80.1</td><td>91.1</td><td>9.7</td><td>36.5</td><td>67.4</td></tr>
+<tr><td class="name">Canonical (composed)</td><td class="best">2.1</td><td>80.0</td><td>90.7</td><td class="best">8.0</td><td class="best">44.4</td><td>69.5</td></tr>
+</tbody></table></div>
+<p class="caption">Relative rotation error, macro over the 55 category pairs (cross-category) or the 11 categories (same-category). Canonical relative rotations are composed from per-object poses.</p>
+  <h3>Median error for every pair of categories</h3>
+  <div class="heat-grid"><div></div><div class="hhead">Complete objects</div><div class="hhead">Partial observations</div>
+<div class="hrow">Canonical, zero-shot</div>
+<img loading="lazy" src="static/images/crosscat_canonical_zs_full.png" alt="Canonical, zero-shot, full">
+<img loading="lazy" src="static/images/crosscat_canonical_zs_partial.png" alt="Canonical, zero-shot, partial">
+<div class="hrow">Pairwise, same-category training</div>
+<img loading="lazy" src="static/images/crosscat_pairwise_zs_full.png" alt="Pairwise, same-category training, full">
+<img loading="lazy" src="static/images/crosscat_pairwise_zs_partial.png" alt="Pairwise, same-category training, partial">
+<div class="hrow">Pairwise, mixed-category training</div>
+<img loading="lazy" src="static/images/crosscat_pairwise_trained_full.png" alt="Pairwise, mixed-category training, full">
+<img loading="lazy" src="static/images/crosscat_pairwise_trained_partial.png" alt="Pairwise, mixed-category training, partial">
+</div>
+<img class="colorbar" loading="lazy" src="static/images/crosscat_colorbar.png" alt="colour scale">
+</section>
+
+<section>
+  <h2>Zero-shot transfer to real scans</h2>
+  <p>Models trained only on ShapeNet are evaluated, without fine-tuning, on OmniObject3D real scans
+  (850 cross-instance pairs, seven categories).</p>
+  <div class="table-wrap"><table class="results">
+<thead><tr><th></th><th colspan="3" class="grp">Complete scans</th><th colspan="3" class="grp">Partial scans</th></tr>
+<tr><th>Method</th><th>Med.&darr;</th><th>@5&uarr;</th><th>@15&uarr;</th><th>Med.&darr;</th><th>@5&uarr;</th><th>@15&uarr;</th></tr></thead><tbody>
+<tr class="group"><td colspan="7">(a) Pairwise registration: relative rotation error</td></tr>
+<tr><td class="name">BUFFER-X</td><td>105.0</td><td>8.5</td><td>19.4</td><td>123.9</td><td>1.2</td><td>5.1</td></tr>
+<tr><td class="name">EquivReg</td><td>34.5</td><td>14.2</td><td>47.0</td><td>128.6</td><td>0.1</td><td>0.2</td></tr>
+<tr class="ours"><td class="name">Ours, pairwise</td><td class="best">5.7</td><td class="best">52.5</td><td class="best">79.4</td><td class="best">21.8</td><td class="best">14.5</td><td class="best">49.2</td></tr>
+<tr class="group"><td colspan="7">(b) Canonicalization: absolute pose error</td></tr>
+<tr><td class="name">CHOIR<sup>&dagger;</sup></td><td>29.0</td><td>5.0</td><td>32.7</td><td>81.3</td><td>1.3</td><td>12.1</td></tr>
+<tr><td class="name">SE(3)-eSCOPE<sup>&dagger;</sup></td><td>45.7</td><td>38.8</td><td>66.4</td><td>79.6</td><td>14.9</td><td>36.6</td></tr>
+<tr><td class="name">HS-Pose<sup>&loz;</sup></td><td>24.0</td><td>6.5</td><td>40.3</td><td>78.4</td><td>0.1</td><td>3.9</td></tr>
+<tr><td class="name">SE3-Pose<sup>&loz;</sup></td><td>27.7</td><td>8.7</td><td>40.9</td><td>47.9</td><td>2.0</td><td>15.7</td></tr>
+<tr class="ours"><td class="name">Ours, canonical</td><td class="best">4.6</td><td class="best">63.5</td><td class="best">88.2</td><td class="best">9.8</td><td class="best">22.8</td><td class="best">64.0</td></tr>
+</tbody></table></div>
+<p class="caption">Same metrics as above. All canonicalization methods, including ours, are calibrated with one rotation per category estimated on held-out objects.</p>
+</section>
+
+<section id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="bib"><button id="copy" type="button">Copy</button><pre><code id="bibcode">@article{amoyal2026samepose,
+  title   = {Same Pose, Different Pieces: Aligning and Canonicalizing Partial Point Clouds
+             Across Object Categories via Semantically Guided SO(3)-Equivariant Pooling},
+  author  = {Amoyal, Roy and Ideses, Ianir and Benaim, Sagie and Darom, Tal},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre></div>
+</section>
+</main>
+
+<footer>
+  <p>Website source available on GitHub. Page layout inspired by the
+  <a href="https://bgu-cs-vil.github.io/SemGeo-Gen/">SemGeo-Gen</a> and
+  <a href="https://bgu-cs-vil.github.io/GSA-project/">GSA</a> project pages.</p>
+</footer>
+<script>
+document.getElementById('copy').addEventListener('click', function () {
+  navigator.clipboard.writeText(document.getElementById('bibcode').innerText).then(() => {
+    this.textContent = 'Copied'; setTimeout(() => this.textContent = 'Copy', 1500);
+  });
+});
+</script>
+</body>
+</html>
