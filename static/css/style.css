@@ -118,3 +118,23 @@ figure.qual { margin-top: 6px; }
 .uni img { height: 42px; }
 @media (max-width: 760px) { .logobar .logo-bgu { height: 33px; } .uni { font-size: 11px; } .uni img { height: 31px; } }
 .uni { font-size: 12.5px; }
+
+/* logo bar v2: two stacked columns, larger logos */
+.logobar { align-items: flex-start; padding-top: 22px; }
+.lb-left, .lb-right { flex-direction: column; gap: 12px; }
+.lb-left { align-items: flex-start; }
+.lb-right { align-items: flex-end; }
+.logobar .logo-as { height: 32px; }
+.logobar .logo-pv { height: 46px; }
+.logobar .logo-bgu { height: 56px; }
+.uni { font-size: 15.5px; gap: 11px; }
+.uni img { height: 52px; }
+.hero { padding-top: 6px; }
+@media (max-width: 760px) {
+  .logobar { flex-direction: row; justify-content: space-between; padding: 14px 14px 0; }
+  .lb-left, .lb-right { gap: 8px; }
+  .logobar .logo-as { height: 18px; } .logobar .logo-pv { height: 26px; }
+  .logobar .logo-bgu { height: 32px; } .uni { font-size: 10.5px; gap: 6px; } .uni img { height: 30px; }
+  .hero { padding-top: 22px; }
+}
+.lb-right { align-items: flex-start; }
