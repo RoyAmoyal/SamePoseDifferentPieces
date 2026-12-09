@@ -171,3 +171,5 @@ h3 { text-align: center; }
 /* wide figure: breaks out of the text column, up to the window width */
 figure.wide { width: min(1440px, calc(100vw - 40px)); position: relative; left: 50%; transform: translateX(-50%); }
 figure.wide img { cursor: zoom-in; }
+
+.subnote { text-align: center; color: #444; font-size: 15px; margin: -4px auto 10px; max-width: 760px; }

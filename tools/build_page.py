@@ -206,8 +206,9 @@ PAGE = r"""<!DOCTYPE html>
 
 <section>
   <h2>Qualitative results</h2>
-  <h3>Pairwise registration of partial observations</h3>
-  <figure class="qual"><div class="qual-head"><span></span><span>Source</span><span>Target</span><span>Ground truth</span><span><b>Ours</b></span><span>EquivReg</span><span>BUFFER-X</span><span>RAP</span></div><img loading="lazy" src="static/images/qual_pairwise.png" alt="Qualitative pairwise registration, ours vs. competitors"><figcaption>One test pair per category. Numbers are relative rotation errors (green: &lt;15&deg;, red: &ge;15&deg;).</figcaption></figure>
+  <h3>Pairwise registration of partial observations of different instances</h3>
+  <p class="subnote">In every row, the source and the target are single-view partial observations of <b>two different objects</b> from the same category, each under its own random rotation.</p>
+  <figure class="qual"><div class="qual-head"><span></span><span>Source</span><span>Target</span><span>Ground truth</span><span><b>Ours</b></span><span>EquivReg</span><span>BUFFER-X</span><span>RAP</span></div><img loading="lazy" src="static/images/qual_pairwise.png" alt="Qualitative pairwise registration, ours vs. competitors"><figcaption>One test pair per category (source and target are different instances). Numbers are relative rotation errors (green: &lt;15&deg;, red: &ge;15&deg;).</figcaption></figure>
   <h3>Canonicalization of partial observations</h3>
   <figure class="qual"><div class="qual-head"><span></span><span>Input</span><span>Ground truth</span><span><b>Ours</b></span><span>SE3-Pose</span><span>HS-Pose</span><span>CHOIR</span><span>SE(3)-eSCOPE</span></div><img loading="lazy" src="static/images/qual_canonical.png" alt="Qualitative canonicalization, ours vs. competitors"><figcaption>One test observation per category. Numbers are absolute pose errors (green: &lt;15&deg;, red: &ge;15&deg;).</figcaption></figure>
 </section>
