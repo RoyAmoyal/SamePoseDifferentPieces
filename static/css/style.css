@@ -138,3 +138,5 @@ figure.qual { margin-top: 6px; }
   .hero { padding-top: 22px; }
 }
 .lb-right { align-items: flex-start; }
+.logobar .logo-as { height: 42px; }
+@media (max-width: 760px) { .logobar .logo-as { height: 24px; } }
