@@ -15,6 +15,7 @@ PAPER = os.path.join(os.path.dirname(ROOT), "paper_arxiv")
 # ---------------------------------------------------------------- links (fill in when available)
 ARXIV_URL = ""     # e.g. "https://arxiv.org/abs/2612.xxxxx"
 CODE_URL = ""      # e.g. "https://github.com/RoyAmoyal/<repo>"
+DEMO_URL = ""      # interactive demo, when available
 AUTHORS = [        # (name, url, affiliation numbers, note marker)
     ("Roy Amoyal", "https://github.com/RoyAmoyal", "1,2", "*"),
     ("Ianir Ideses", "", "1", ""),
@@ -97,6 +98,7 @@ def button(label, url, icon):
 
 ICON_PAPER = '<svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z M14 2v6h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 ICON_CODE = '<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+ICON_DEMO = '<svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z M12 12l9-5 M12 12v10 M12 12L3 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 ICON_BIB = '<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 
 
@@ -144,6 +146,7 @@ PAGE = r"""<!DOCTYPE html>
   <div class="buttons">
     __BTN_PAPER__
     __BTN_CODE__
+    __BTN_DEMO__
     <a class="btn" href="#bibtex">__ICON_BIB__<span>BibTeX</span></a>
   </div>
 </header>
@@ -264,7 +267,8 @@ def main():
     rep = {
         "__TITLE_MAIN__": TITLE_MAIN, "__TITLE_SUB__": TITLE_SUB,
         "__AUTHORS__": authors_html(),
-        "__BTN_PAPER__": button("Paper", ARXIV_URL, ICON_PAPER),
+        "__BTN_PAPER__": button("arXiv", ARXIV_URL, ICON_PAPER),
+        "__BTN_DEMO__": button("Demo", DEMO_URL, ICON_DEMO),
         "__BTN_CODE__": button("Code", CODE_URL, ICON_CODE),
         "__ICON_BIB__": ICON_BIB,
         "__ABSTRACT__": abstract_html(),
