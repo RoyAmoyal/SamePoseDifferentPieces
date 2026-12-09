@@ -153,3 +153,5 @@ figure.qual { margin-top: 6px; }
 @media (max-width: 760px) { .lb-right { flex-direction: column; align-items: flex-start; gap: 8px; } }
 .hero { padding-top: 38px; }
 @media (max-width: 760px) { .hero { padding-top: 24px; } }
+.logobar .logo-pv { height: 46px; }
+@media (max-width: 760px) { .logobar .logo-pv { height: 26px; } }
