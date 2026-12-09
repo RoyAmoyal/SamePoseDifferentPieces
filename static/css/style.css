@@ -140,3 +140,9 @@ figure.qual { margin-top: 6px; }
 .lb-right { align-items: flex-start; }
 .logobar .logo-as { height: 42px; }
 @media (max-width: 760px) { .logobar .logo-as { height: 24px; } }
+
+/* logo bar v3: Amazon logos side by side (larger), universities stacked */
+.lb-left { flex-direction: row; align-items: center; gap: 30px; }
+.logobar .logo-as { height: 40px; }
+.logobar .logo-pv { height: 54px; }
+@media (max-width: 760px) { .lb-left { flex-direction: column; align-items: flex-start; gap: 8px; } .logobar .logo-as { height: 22px; } .logobar .logo-pv { height: 30px; } }
