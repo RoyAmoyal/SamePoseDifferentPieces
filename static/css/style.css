@@ -162,3 +162,6 @@ figure.qual { margin-top: 6px; }
 /* viewpoint examples: one per row, full width */
 figure.stack { display: grid; gap: 22px; }
 figure.stack img { width: 100%; max-width: 980px; }
+.logobar .logo-as { height: 43px; }
+.logobar .logo-pv { height: 49px; }
+@media (max-width: 760px) { .logobar .logo-as { height: 23px; } .logobar .logo-pv { height: 28px; } }
