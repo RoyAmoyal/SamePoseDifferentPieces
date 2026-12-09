@@ -193,8 +193,8 @@ PAGE = r"""<!DOCTYPE html>
   equivariant. A closed-form Kabsch&ndash;Umeyama solver then recovers the rotation, either
   <b>between two observations</b> (pairwise) or <b>against a learnable canonical feature reference F*</b> shared across
   all objects and categories (canonical), with no correspondences, iterations or pose-regression head.</p>
-  <figure><img loading="lazy" src="static/images/method.png" alt="SGE encoder, pairwise and canonical variants">
-  <figcaption>SGE encoder (left), pairwise (middle) and canonical (right) variants.</figcaption></figure>
+  <figure class="wide"><a href="static/images/method.png" target="_blank" rel="noopener" title="Open full resolution"><img loading="lazy" src="static/images/method.png" alt="SGE encoder, pairwise and canonical variants"></a>
+  <figcaption>SGE encoder (left), pairwise (middle) and canonical (right) variants. Click to enlarge.</figcaption></figure>
 </section>
 
 <section>
