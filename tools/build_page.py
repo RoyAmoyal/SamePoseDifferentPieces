@@ -109,9 +109,7 @@ def authors_html():
         a.append('<span class="author">%s<sup>%s%s</sup></span>' % (n, note, aff))
     affs = "".join('<span class="aff"><sup>%d</sup>%s</span>' % (i + 1, x) for i, x in enumerate(AFFILIATIONS))
     return ('<div class="authors">%s</div><div class="affs">%s</div>'
-            '<div class="note"><sup>*</sup>Work was done during an internship at Amazon.</div>'
-            '<div class="logos"><img src="static/images/logo_prime_video.png" alt="Amazon Prime Video" class="logo-pv">'
-            '<img src="static/images/logo_amazon_science.svg" alt="Amazon Science" class="logo-as"></div>') % ("".join(a), affs)
+            '<div class="note"><sup>*</sup>Work was done during an internship at Amazon.</div>') % ("".join(a), affs)
 
 
 def crosscat_grid():
@@ -142,6 +140,16 @@ PAGE = r"""<!DOCTYPE html>
 <link rel="stylesheet" href="static/css/style.css">
 </head>
 <body>
+<nav class="logobar">
+  <div class="lb-left">
+    <img src="static/images/logo_amazon_science.svg" alt="Amazon Science" class="logo-as">
+    <img src="static/images/logo_prime_video.png" alt="Amazon Prime Video" class="logo-pv">
+  </div>
+  <div class="lb-right">
+    <span class="uni"><img src="static/images/logo_bgu.png" alt=""><span>Ben-Gurion University<br>of the Negev</span></span>
+    <span class="uni"><img src="static/images/logo_huji.png" alt=""><span>The Hebrew University<br>of Jerusalem</span></span>
+  </div>
+</nav>
 <header class="hero">
   <h1><span class="t1">__TITLE_MAIN__</span><span class="t2">__TITLE_SUB__</span></h1>
   __AUTHORS__
