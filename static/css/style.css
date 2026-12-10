@@ -173,3 +173,15 @@ figure.wide { width: min(1440px, calc(100vw - 40px)); position: relative; left: 
 figure.wide img { cursor: zoom-in; }
 
 .subnote { text-align: center; color: #444; font-size: 15px; margin: -4px auto 10px; max-width: 760px; }
+
+/* qualitative figures: remaining categories behind a toggle */
+details.more summary {
+  display: inline-block; margin: 10px auto 2px; padding: 6px 16px; border: 1px solid #d0d7de; border-radius: 999px;
+  font-size: 14px; font-weight: 500; color: var(--accent); cursor: pointer; list-style: none; user-select: none;
+}
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::after { content: " \25BE"; }
+details.more[open] summary::after { content: " \25B4"; }
+details.more summary:hover { background: var(--accent-soft); }
+details.more[open] summary { margin-bottom: 8px; }
+details.more { text-align: center; }

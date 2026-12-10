@@ -1,7 +1,7 @@
 """Build index.html for the project page.
 
 Tables are read from the arXiv LaTeX source (paper_arxiv/sec/4_experiments.tex) so that every
-number on the page matches the paper. Re-run after editing the paper or this template:
+number on the page matches the paper. The qualitative figures are split by tools/crop_qual.py. Re-run after editing the paper or this template:
     python3 tools/build_page.py
 """
 import html
@@ -13,7 +13,7 @@ ROOT = os.path.dirname(HERE)
 PAPER = os.path.join(os.path.dirname(ROOT), "paper_arxiv")
 
 # ---------------------------------------------------------------- links (fill in when available)
-ARXIV_URL = ""     # e.g. "https://arxiv.org/abs/2612.xxxxx"
+ARXIV_URL = "https://arxiv.org/pdf/2612.14494"
 CODE_URL = ""      # e.g. "https://github.com/RoyAmoyal/<repo>"
 DEMO_URL = ""      # interactive demo, when available
 AUTHORS = [        # (name, url, affiliation numbers, note marker)
@@ -31,7 +31,7 @@ BIBTEX = """@article{amoyal2026samepose,
   title   = {Same Pose, Different Pieces: Aligning and Canonicalizing Partial Point Clouds
              Across Object Categories via Semantically Guided SO(3)-Equivariant Pooling},
   author  = {Amoyal, Roy and Ideses, Ianir and Benaim, Sagie and Darom, Tal},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.14494},
   year    = {2026}
 }"""
 
@@ -171,8 +171,11 @@ PAGE = r"""<!DOCTYPE html>
 </section>
 
 <section>
-  <h2>Abstract</h2>
-  <p class="abstract">__ABSTRACT__</p>
+  <h2>Overview</h2>
+  <p class="abstract">Most 3D registration methods assume both point clouds come from the same object. We align
+  <b><i>different</i></b> objects, within and across categories, even when the observations are partial and share
+  little or no visible structure. Our method works over the full SO(3) rotation space from geometry alone, with no
+  overlapping regions or point correspondences, and also places single objects in a shared canonical frame.</p>
   <div class="stats">
     <div><b>123.5&deg; &rarr; 8.2&deg;</b><span>partial-to-partial pairwise error vs. EquivReg (ShapeNet)</span></div>
     <div><b>3.4&deg;</b><span>canonicalization of partial observations, one model for all categories</span></div>
@@ -198,19 +201,12 @@ PAGE = r"""<!DOCTYPE html>
 </section>
 
 <section>
-  <h2>Cross-instance alignment on ShapeNet</h2>
-  <p>Registration methods built on correspondences fail when the two inputs are different instances, and the
-  equivariant baseline collapses on partial views. Semantic guidance is what makes partial-to-partial alignment work.</p>
-  __TABLE_MAIN__
-</section>
-
-<section>
   <h2>Qualitative results</h2>
   <h3>Pairwise registration of partial observations of different instances</h3>
   <p class="subnote">In every row, the source and the target are single-view partial observations of <b>two different objects</b> from the same category, each under its own random rotation.</p>
-  <figure class="qual"><div class="qual-head"><span></span><span>Source</span><span>Target</span><span>Ground truth</span><span><b>Ours</b></span><span>EquivReg</span><span>BUFFER-X</span><span>RAP</span></div><img loading="lazy" src="static/images/qual_pairwise.png" alt="Qualitative pairwise registration, ours vs. competitors"><figcaption>One test pair per category (source and target are different instances). Numbers are relative rotation errors (green: &lt;15&deg;, red: &ge;15&deg;).</figcaption></figure>
+  <figure class="qual"><div class="qual-head"><span></span><span>Source</span><span>Target</span><span>Ground truth</span><span><b>Ours</b></span><span>EquivReg</span><span>BUFFER-X</span><span>RAP</span></div><img loading="lazy" src="static/images/qual_pairwise_main.png" alt="Qualitative pairwise registration, ours vs. competitors"><details class="more"><summary>Show all 11 categories</summary><img loading="lazy" src="static/images/qual_pairwise_more.png" alt="Qualitative pairwise registration, remaining categories"></details><figcaption>One test pair per category (source and target are different instances). Numbers are relative rotation errors (green: &lt;15&deg;, red: &ge;15&deg;).</figcaption></figure>
   <h3>Canonicalization of partial observations</h3>
-  <figure class="qual"><div class="qual-head"><span></span><span>Input</span><span>Ground truth</span><span><b>Ours</b></span><span>SE3-Pose</span><span>HS-Pose</span><span>CHOIR</span><span>SE(3)-eSCOPE</span></div><img loading="lazy" src="static/images/qual_canonical.png" alt="Qualitative canonicalization, ours vs. competitors"><figcaption>One test observation per category. Numbers are absolute pose errors (green: &lt;15&deg;, red: &ge;15&deg;).</figcaption></figure>
+  <figure class="qual"><div class="qual-head"><span></span><span>Input</span><span>Ground truth</span><span><b>Ours</b></span><span>SE3-Pose</span><span>HS-Pose</span><span>CHOIR</span><span>SE(3)-eSCOPE</span></div><img loading="lazy" src="static/images/qual_canonical_main.png" alt="Qualitative canonicalization, ours vs. competitors"><details class="more"><summary>Show all 11 categories</summary><img loading="lazy" src="static/images/qual_canonical_more.png" alt="Qualitative canonicalization, remaining categories"></details><figcaption>One test observation per category. Numbers are absolute pose errors (green: &lt;15&deg;, red: &ge;15&deg;).</figcaption></figure>
 </section>
 
 <section>
@@ -227,13 +223,19 @@ PAGE = r"""<!DOCTYPE html>
   <p>Over 5,500 pairs from all 55 combinations of the 11 categories: the canonical model transfers across categories
   by design, and a single pairwise model trained on mixed-category pairs aligns different categories directly,
   at little cost on same-category pairs.</p>
-  __TABLE_CROSSCAT__
   <h3>Median error for every pair of categories</h3>
   __CROSSCAT_GRID__
 </section>
 
-<section>
-  <h2>Zero-shot transfer to real scans</h2>
+<section id="quantitative">
+  <h2>Quantitative results</h2>
+  <h3>Cross-instance alignment on ShapeNet</h3>
+  <p>Registration methods built on correspondences fail when the two inputs are different instances, and the
+  equivariant baseline collapses on partial views. Semantic guidance is what makes partial-to-partial alignment work.</p>
+  __TABLE_MAIN__
+  <h3>Cross-category alignment</h3>
+  __TABLE_CROSSCAT__
+  <h3>Zero-shot transfer to real scans</h3>
   <p>Models trained only on ShapeNet are evaluated, without fine-tuning, on OmniObject3D real scans
   (850 cross-instance pairs, seven categories).</p>
   __TABLE_OMNI__
@@ -262,17 +264,6 @@ document.getElementById('copy').addEventListener('click', function () {
 """
 
 
-def abstract_html():
-    s = open(os.path.join(PAPER, "sec", "0_abstract.tex")).read()
-    s = s[s.index("\\begin{abstract}") + 16:s.index("\\end{abstract}")]
-    s = re.sub(r"(?<!\\)%.*", "", s)
-    s = re.sub(r"\\textbf\{\\textit\{([^}]*)\}\}", r"<b><i>\1</i></b>", s)
-    s = s.replace("$\\mathrm{SO}(3)$", "SO(3)").replace("^\\circ", "&deg;").replace("\\%", "%")
-    s = s.replace("Acc@15$&deg;$", "Acc@15&deg;")
-    s = re.sub(r"\$([^$]*)\$", r"\1", s)
-    return " ".join(s.split())
-
-
 def main():
     page = PAGE
     rep = {
@@ -282,7 +273,6 @@ def main():
         "__BTN_DEMO__": button("Demo", DEMO_URL, ICON_DEMO),
         "__BTN_CODE__": button("Code", CODE_URL, ICON_CODE),
         "__ICON_BIB__": ICON_BIB,
-        "__ABSTRACT__": abstract_html(),
         "__TABLE_MAIN__": html_table("tab:main_results", MAIN_COLS, CAPTION_MAIN),
         "__TABLE_OMNI__": html_table("tab:omni_main", [("Complete scans", MAIN_COLS[0][1]),
                                                        ("Partial scans", MAIN_COLS[1][1])],
